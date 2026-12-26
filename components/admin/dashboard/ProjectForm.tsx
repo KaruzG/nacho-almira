@@ -18,14 +18,14 @@ interface ProjectFormProps {
 }
 
 const inputStyles = {
-  label: "block text-[11px] font-bold tracking-[0.15em] uppercase text-secondary-dark mb-2",
+  label: "block text-xs font-bold tracking-[0.15em] uppercase text-secondary-dark mb-2",
   input: "w-full bg-transparent border-b border-secondary-dark/30 focus:border-accent py-3 text-secondary text-sm outline-none transition-colors duration-200 placeholder:text-secondary-dark/40",
   select: "w-full bg-transparent border-b border-secondary-dark/30 focus:border-accent py-3 text-secondary text-sm outline-none transition-colors duration-200 appearance-none cursor-pointer",
   textarea: "w-full bg-transparent border-b border-secondary-dark/30 focus:border-accent py-3 text-secondary text-sm outline-none transition-colors duration-200 placeholder:text-secondary-dark/40 resize-none min-h-[80px]",
   row: "grid grid-cols-2 gap-6",
 };
 
-const cardStyles = "bg-primary-light border border-secondary-dark/10 rounded-xl p-8";
+const cardStyles = "bg-primary-light border border-secondary-dark/10 rounded-xl p-6 sm:p-8";
 
 export default function ProjectForm({ categories, editingProject, onSaved, onCancel }: ProjectFormProps) {
   const [title, setTitle] = useState("");
@@ -39,8 +39,10 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
   const [credits, setCredits] = useState<{ role: string; name: string }[]>([]);
   const [media, setMedia] = useState<{ src: string; alt: string; publicId?: string }[]>([]);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [trailerLink, setTrailerLink] = useState("");
   const [uploadingTrailer, setUploadingTrailer] = useState(false);
+  const [trailerError, setTrailerError] = useState("");
 
   useEffect(() => {
     if (editingProject) {
@@ -77,6 +79,7 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setError("");
     try {
       const payload = buildPayload({
         title,
@@ -96,9 +99,12 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
       if (res && (res as Response).ok) {
         resetForm();
         onSaved();
+      } else {
+        setError("Could not save the project. Please try again.");
       }
-    } catch (error) {
-      console.error("Failed to save project:", error);
+    } catch (err) {
+      console.error("Failed to save project:", err);
+      setError("Could not save the project. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -109,12 +115,14 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
     if (!files || files.length === 0) return;
 
     setUploadingTrailer(true);
+    setTrailerError("");
     try {
       const file = files[0];
       const result = await uploadTrailer(file);
       setTrailerLink(result.url);
-    } catch (error) {
-      console.error("Failed to upload trailer video:", error);
+    } catch (err) {
+      console.error("Failed to upload trailer video:", err);
+      setTrailerError("Could not upload the trailer video. Please try again.");
     } finally {
       setUploadingTrailer(false);
     }
@@ -123,16 +131,17 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
   return (
     <motion.div {...easeInUp} className={cardStyles}>
       <div className="flex items-center gap-3 mb-8">
-        <FiPlusCircle size={20} className="text-accent" />
+        <FiPlusCircle size={20} className="text-accent" aria-hidden />
         <h2 className="text-sm font-bold tracking-[0.15em] uppercase text-secondary">
           {editingProject ? "Edit Project" : "New Project Entry"}
         </h2>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <form onSubmit={handleSubmit} aria-busy={saving} className="flex flex-col gap-6">
         <div>
-          <label className={inputStyles.label}>Project Title</label>
+          <label htmlFor="project-title" className={inputStyles.label}>Project Title</label>
           <input
+            id="project-title"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -143,8 +152,8 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div>
-            <label className={inputStyles.label}>Type</label>
+          <fieldset className="border-0 p-0 m-0 min-w-0">
+            <legend className={inputStyles.label}>Type</legend>
             <Select
               value={type}
               onChange={(val) => setType(val as "Personal" | "Ad-Film")}
@@ -155,9 +164,9 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
               placeholder="Select type"
               required
             />
-          </div>
-          <div>
-            <label className={inputStyles.label}>Category / Tag</label>
+          </fieldset>
+          <fieldset className="border-0 p-0 m-0 min-w-0">
+            <legend className={inputStyles.label}>Category / Tag</legend>
             <Select
               value={categoryId}
               onChange={setCategoryId}
@@ -168,10 +177,11 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
               placeholder="Select tag"
               required
             />
-          </div>
+          </fieldset>
           <div>
-            <label className={inputStyles.label}>Year</label>
+            <label htmlFor="project-year" className={inputStyles.label}>Year</label>
             <input
+              id="project-year"
               type="number"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
@@ -182,8 +192,9 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
         </div>
 
         <div>
-          <label className={inputStyles.label}>Video Link (YouTube)</label>
+          <label htmlFor="project-video-link" className={inputStyles.label}>Video Link (YouTube)</label>
           <input
+            id="project-video-link"
             type="url"
             value={videoLink}
             onChange={(e) => setVideoLink(e.target.value)}
@@ -194,29 +205,34 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
         </div>
 
         <div>
-          <label className={inputStyles.label}>Trailer Video (Optional - Cloudinary)</label>
+          <span id="project-trailer-label" className={inputStyles.label}>Trailer Video (Optional - Cloudinary)</span>
           <div className="flex flex-col gap-3">
             {trailerLink ? (
-              <div className="relative aspect-video w-full max-w-md rounded-lg overflow-hidden bg-secondary-dark/10 group border border-secondary-dark/15">
+              <div className="relative aspect-video w-full max-w-md rounded-lg overflow-hidden bg-secondary-dark/10 border border-secondary-dark/15">
                 <video src={trailerLink} controls className="w-full h-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setTrailerLink("")}
-                  className="absolute top-2 right-2 bg-primary/80 hover:bg-primary rounded-full p-2 transition-colors cursor-pointer"
+                  aria-label="Remove trailer video"
+                  className="tap-target absolute top-2 right-2 bg-primary/80 hover:bg-primary rounded-full p-2 transition-colors cursor-pointer"
                 >
-                  <FiX size={16} className="text-secondary" />
+                  <FiX size={16} className="text-secondary" aria-hidden />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-4">
-                <label className="flex items-center gap-2 px-4 py-3 bg-secondary-dark/10 hover:bg-secondary-dark/20 text-secondary border border-secondary-dark/30 rounded-lg cursor-pointer transition-colors duration-200 text-xs font-bold tracking-wider uppercase">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <label
+                  htmlFor="project-trailer"
+                  className="flex items-center justify-center gap-2 px-4 py-3 min-h-11 bg-secondary-dark/10 hover:bg-secondary-dark/20 text-secondary border border-secondary-dark/30 rounded-lg cursor-pointer transition-colors duration-200 text-xs font-bold tracking-wider uppercase"
+                >
                   {uploadingTrailer ? (
-                    <FiUploadCloud size={16} className="text-accent animate-pulse" />
+                    <FiUploadCloud size={16} className="text-accent animate-pulse" aria-hidden />
                   ) : (
                     "Upload Trailer Video"
                   )}
                   <span className="ml-1">{uploadingTrailer ? "Uploading..." : "Browse file"}</span>
                   <input
+                    id="project-trailer"
                     type="file"
                     accept="video/*"
                     onChange={handleTrailerUpload}
@@ -224,18 +240,26 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
                     className="hidden"
                   />
                 </label>
-                {uploadingTrailer && <span className="text-xs text-secondary-dark animate-pulse">Uploading to Cloudinary...</span>}
+                {uploadingTrailer && (
+                  <span className="text-xs text-secondary-dark animate-pulse" role="status">
+                    Uploading to Cloudinary...
+                  </span>
+                )}
               </div>
             )}
-            <p className="text-[11px] text-secondary-dark/60 mt-1">
+            <p className="text-xs text-secondary-dark/60 mt-1">
               Upload a short video clip to be used as a hover preview on the projects grid. Max 10MB recommended.
             </p>
+            {trailerError && (
+              <p role="alert" className="text-red-400 text-sm">{trailerError}</p>
+            )}
           </div>
         </div>
 
         <div>
-          <label className={inputStyles.label}>Description</label>
+          <label htmlFor="project-description" className={inputStyles.label}>Description</label>
           <textarea
+            id="project-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Cinematography details, narrative brief..."
@@ -244,8 +268,9 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
         </div>
 
         <div>
-          <label className={inputStyles.label}>Link to Media (optional)</label>
+          <label htmlFor="project-media-link" className={inputStyles.label}>Link to Media (optional)</label>
           <input
+            id="project-media-link"
             type="url"
             value={mediaLink}
             onChange={(e) => setMediaLink(e.target.value)}
@@ -257,13 +282,14 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
         <ProjectFormCredits credits={credits} setCredits={setCredits} />
         <ProjectFormMedia media={media} setMedia={setMedia} />
 
-        <div>
-          <label className={inputStyles.label}>Visibility</label>
-          <div className="flex gap-4 mt-2">
+        <div role="group" aria-labelledby="project-visibility-label">
+          <span id="project-visibility-label" className={inputStyles.label}>Visibility</span>
+          <div className="flex flex-wrap gap-4 mt-2">
             <button
               type="button"
               onClick={() => setVisibility("draft")}
-              className={`px-4 py-2 text-xs font-bold tracking-wider uppercase border transition-colors duration-200 cursor-pointer ${
+              aria-pressed={visibility === "draft"}
+              className={`px-4 py-2 min-h-11 text-xs font-bold tracking-wider uppercase border transition-colors duration-200 cursor-pointer ${
                 visibility === "draft"
                   ? "border-accent text-accent"
                   : "border-secondary-dark/30 text-secondary-dark hover:border-secondary-dark"
@@ -274,7 +300,8 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
             <button
               type="button"
               onClick={() => setVisibility("published")}
-              className={`px-4 py-2 text-xs font-bold tracking-wider uppercase border transition-colors duration-200 cursor-pointer ${
+              aria-pressed={visibility === "published"}
+              className={`px-4 py-2 min-h-11 text-xs font-bold tracking-wider uppercase border transition-colors duration-200 cursor-pointer ${
                 visibility === "published"
                   ? "border-accent text-accent"
                   : "border-secondary-dark/30 text-secondary-dark hover:border-secondary-dark"
@@ -289,7 +316,8 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
           <button
             type="submit"
             disabled={saving}
-            className="flex-1 py-4 bg-accent text-accent-dark font-bold text-sm tracking-wider uppercase cursor-pointer hover:bg-accent/90 transition-colors duration-200 disabled:opacity-50"
+            aria-busy={saving}
+            className="flex-1 py-4 min-h-11 bg-accent text-accent-dark font-bold text-sm tracking-wider uppercase cursor-pointer hover:bg-accent/90 transition-colors duration-200 disabled:opacity-50"
           >
             {saving
               ? "Saving..."
@@ -301,12 +329,16 @@ export default function ProjectForm({ categories, editingProject, onSaved, onCan
             <button
               type="button"
               onClick={onCancel}
-              className="px-8 py-4 border border-secondary-dark/30 text-secondary-dark font-bold text-sm tracking-wider uppercase cursor-pointer hover:border-secondary-dark transition-colors duration-200"
+              className="px-8 py-4 min-h-11 border border-secondary-dark/30 text-secondary-dark font-bold text-sm tracking-wider uppercase cursor-pointer hover:border-secondary-dark transition-colors duration-200"
             >
               Cancel
             </button>
           )}
         </div>
+
+        {error && (
+          <p role="alert" className="text-red-400 text-sm">{error}</p>
+        )}
       </form>
     </motion.div>
   );

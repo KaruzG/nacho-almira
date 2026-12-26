@@ -16,18 +16,19 @@ interface ProjectFormMediaProps {
 }
 
 const styles = {
-  label: "block text-[11px] font-bold tracking-[0.15em] uppercase text-secondary-dark mb-2",
+  label: "block text-xs font-bold tracking-[0.15em] uppercase text-secondary-dark mb-2",
   dropzone: "border-2 border-dashed border-secondary-dark/30 rounded-lg p-8 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-accent/50 transition-colors duration-200",
   dropzoneActive: "border-accent bg-accent/5",
-  grid: "grid grid-cols-3 gap-3 mt-4",
-  thumbnail: "relative group aspect-square rounded-md overflow-hidden bg-secondary-dark/10",
-  removeButton: "absolute top-1 right-1 bg-primary/80 rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer",
+  grid: "grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4",
+  thumbnail: "relative aspect-square rounded-md overflow-hidden bg-secondary-dark/10",
+  removeButton: "tap-target absolute top-2.5 right-2.5 bg-primary/80 hover:bg-primary rounded-full p-1.5 transition-colors cursor-pointer",
 };
 
 export default function ProjectFormMedia({ media, setMedia }: ProjectFormMediaProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [error, setError] = useState("");
 
   const uploadFile = async (file: File) => {
     const formData = new FormData();
@@ -44,7 +45,9 @@ export default function ProjectFormMedia({ media, setMedia }: ProjectFormMediaPr
 
   const handleFiles = async (files: FileList | File[]) => {
     setUploading(true);
+    setError("");
     const newMedia: MediaItem[] = [];
+    const failed: string[] = [];
 
     for (const file of Array.from(files)) {
       try {
@@ -54,12 +57,16 @@ export default function ProjectFormMedia({ media, setMedia }: ProjectFormMediaPr
           alt: file.name.replace(/\.[^/.]+$/, ""),
           publicId: result.publicId,
         });
-      } catch (error) {
-        console.error("Failed to upload:", file.name, error);
+      } catch (err) {
+        console.error("Failed to upload:", file.name, err);
+        failed.push(file.name);
       }
     }
 
     setMedia([...media, ...newMedia]);
+    if (failed.length > 0) {
+      setError(`Could not upload ${failed.join(", ")}. Please try again.`);
+    }
     setUploading(false);
   };
 
@@ -71,25 +78,37 @@ export default function ProjectFormMedia({ media, setMedia }: ProjectFormMediaPr
     }
   };
 
+  const openFilePicker = () => fileInputRef.current?.click();
+
   const removeMedia = (index: number) => {
     setMedia(media.filter((_, i) => i !== index));
   };
 
   return (
     <div>
-      <label className={styles.label}>Gallery Images</label>
+      <span id="project-media-label" className={styles.label}>Gallery Images</span>
 
       <div
+        role="button"
+        tabIndex={0}
+        aria-labelledby="project-media-label"
+        aria-busy={uploading}
         className={`${styles.dropzone} ${dragActive ? styles.dropzoneActive : ""}`}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={openFilePicker}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openFilePicker();
+          }
+        }}
         onDragOver={(e) => { e.preventDefault(); setDragActive(true); }}
         onDragLeave={() => setDragActive(false)}
         onDrop={handleDrop}
       >
         {uploading ? (
-          <FiUploadCloud size={24} className="text-accent animate-pulse" />
+          <FiUploadCloud size={24} className="text-accent animate-pulse" aria-hidden />
         ) : (
-          <FiImage size={24} className="text-secondary-dark" />
+          <FiImage size={24} className="text-secondary-dark" aria-hidden />
         )}
         <p className="text-secondary-dark text-xs font-bold tracking-wider uppercase">
           {uploading ? "Uploading..." : "Drag frames here or click to browse"}
@@ -105,6 +124,10 @@ export default function ProjectFormMedia({ media, setMedia }: ProjectFormMediaPr
         className="hidden"
       />
 
+      {error && (
+        <p role="alert" className="text-red-400 text-sm mt-2">{error}</p>
+      )}
+
       {media.length > 0 && (
         <div className={styles.grid}>
           {media.map((item, index) => (
@@ -118,9 +141,10 @@ export default function ProjectFormMedia({ media, setMedia }: ProjectFormMediaPr
               <button
                 type="button"
                 onClick={() => removeMedia(index)}
+                aria-label={`Remove ${item.alt || `image ${index + 1}`}`}
                 className={styles.removeButton}
               >
-                <FiX size={14} className="text-secondary" />
+                <FiX size={14} className="text-secondary" aria-hidden />
               </button>
             </div>
           ))}

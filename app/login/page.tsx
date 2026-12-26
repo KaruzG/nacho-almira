@@ -6,8 +6,8 @@ export const metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="flex items-center justify-center min-h-screen bg-primary">
+    <main className="flex items-center justify-center min-h-screen bg-primary gutter py-8">
       <LoginForm />
-    </div>
+    </main>
   );
 }

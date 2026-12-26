@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FiChevronDown, FiCheck } from "react-icons/fi";
 
 export interface SelectOption {
@@ -39,6 +39,8 @@ export default function Select({
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const listboxId = useId();
+  const optionId = (index: number) => `${listboxId}-option-${index}`;
 
   const selectedOption = options.find((opt) => opt.value === value);
 
@@ -111,6 +113,12 @@ export default function Select({
         type="button"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-controls={listboxId}
+        aria-activedescendant={
+          isOpen && focusedIndex >= 0 && focusedIndex < options.length
+            ? optionId(focusedIndex)
+            : undefined
+        }
         onClick={() => {
           setIsOpen((prev) => !prev);
           if (!isOpen && selectedOption) {
@@ -130,6 +138,7 @@ export default function Select({
 
       {isOpen && (
         <ul
+          id={listboxId}
           role="listbox"
           tabIndex={-1}
           className={selectStyles.dropdown}
@@ -141,6 +150,7 @@ export default function Select({
             return (
               <li
                 key={opt.value}
+                id={optionId(index)}
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => handleOptionClick(opt.value)}

@@ -13,7 +13,7 @@ const styles = {
   label: "block text-xs font-bold tracking-widest uppercase text-secondary-dark mb-2",
   inputWrapper: "relative mb-5",
   inputIcon: "absolute left-3 top-1/2 -translate-y-1/2 text-secondary-dark",
-  input: "w-full bg-transparent border-b border-secondary-dark/40 focus:border-accent py-3 pl-10 pr-4 text-secondary text-sm outline-none transition-colors duration-200 placeholder:text-secondary-dark/50",
+  input: "w-full bg-transparent border-b border-secondary-dark/40 focus:border-accent py-3 pl-10 pr-4 text-secondary text-sm outline-none transition-colors duration-200 placeholder:text-secondary-dark",
   button: "w-full py-3.5 min-h-11 bg-accent text-accent-dark font-bold text-sm tracking-wider uppercase rounded-sm cursor-pointer hover:bg-accent/90 transition-colors duration-200 disabled:opacity-50",
   divider: "flex items-center gap-4 my-6",
   dividerLine: "flex-1 h-px bg-secondary-dark/30",

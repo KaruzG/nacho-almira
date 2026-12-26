@@ -15,7 +15,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es">
+    // El contenido de la web está en inglés; el atributo debe coincidir
+    // o los lectores de pantalla lo pronuncian mal.
+    <html lang="en">
       <body className={`${inter.className} flex flex-col min-h-screen`}>
         {children}
       </body>

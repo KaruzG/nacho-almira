@@ -9,7 +9,7 @@ interface ProjectFormCreditsProps {
 
 const inputStyles = {
   label: "block text-xs font-bold tracking-[0.15em] uppercase text-secondary-dark mb-2",
-  input: "w-full bg-transparent border-b border-secondary-dark/30 focus:border-accent py-3 text-secondary text-sm outline-none transition-colors duration-200 placeholder:text-secondary-dark/40",
+  input: "w-full bg-transparent border-b border-secondary-dark/30 focus:border-accent py-3 text-secondary text-sm outline-none transition-colors duration-200 placeholder:text-secondary-dark",
 };
 
 export default function ProjectFormCredits({ credits, setCredits }: ProjectFormCreditsProps) {
@@ -77,7 +77,7 @@ export default function ProjectFormCredits({ credits, setCredits }: ProjectFormC
         ))}
 
         {credits.length === 0 && (
-          <p className="text-secondary-dark/50 text-xs italic">
+          <p className="text-secondary-dark text-xs italic">
             No credits added yet
           </p>
         )}

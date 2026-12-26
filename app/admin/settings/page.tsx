@@ -9,7 +9,7 @@ export default function SettingsPage() {
   const styles = {
     label: "text-xs font-bold tracking-widest uppercase text-secondary-dark",
     statusOnline: "text-xs font-bold tracking-widest uppercase text-green-400",
-    statusOffline: "text-xs font-bold tracking-widest uppercase text-red-600"
+    statusOffline: "text-xs font-bold tracking-widest uppercase text-red-400"
   }
 
   const [mongoDBStatus, setMongoDBStatus] = useState("");

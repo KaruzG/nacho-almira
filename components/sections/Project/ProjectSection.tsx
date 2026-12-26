@@ -12,11 +12,11 @@ interface ProjectSectionProps {
 
 const ProjectSection = ({ project }: ProjectSectionProps) => {
   return (
-    <section className="w-full pt-12 pb-32 px-4 md:px-8 flex flex-col items-center bg-primary-light">
-      <div className="container">
+    <section className="w-full pt-10 md:pt-12 pb-24 md:pb-32 flex flex-col items-center bg-primary-light">
+      <div className="w-full max-w-[1400px] gutter">
         <ProjectsTags tag={`${project.type} / ${project.tag}`} />
-        <Title className="uppercase mb-10 mt-3">{project.title}</Title>
-        <HeroVideo videoUrl={project.videoUrl} />
+        <Title as="h1" className="uppercase mb-8 md:mb-10 mt-3">{project.title}</Title>
+        <HeroVideo videoUrl={project.videoUrl} title={project.title} />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-6 mt-12 md:mt-16">
           <div className="md:col-span-2">
@@ -40,4 +40,3 @@ const ProjectSection = ({ project }: ProjectSectionProps) => {
 };
 
 export default ProjectSection;
-

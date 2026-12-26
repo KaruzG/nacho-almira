@@ -17,5 +17,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  return <ProjectSection project={project} />;
+  return (
+    <main>
+      <ProjectSection project={project} />
+    </main>
+  );
 }

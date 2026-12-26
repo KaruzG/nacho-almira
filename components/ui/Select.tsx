@@ -26,7 +26,7 @@ const selectStyles = {
   option: "px-4 py-3 text-sm text-secondary cursor-pointer transition-colors duration-150 outline-none flex items-center justify-between select-none",
   optionSelected: "bg-accent/10 text-accent font-bold",
   optionFocused: "bg-secondary-dark/10",
-  placeholder: "text-secondary-dark/40",
+  placeholder: "text-secondary-dark",
 };
 
 export default function Select({

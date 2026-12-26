@@ -7,7 +7,7 @@ const NavLinks = () => {
     const pathname = usePathname()
 
     const navLinksStyles = {
-        base: "text-[14px] transition-all duration-800 font-bold tracking-wider",
+        base: "tap-target inline-flex items-center text-sm md:text-[15px] transition-colors duration-200 font-bold tracking-wider",
         active: "text-accent underline underline-offset-5 decoration-2",
         inactive: "text-secondary hover:text-accent"
     }
@@ -17,32 +17,29 @@ const NavLinks = () => {
         { href: "/contact", label: "CONTACT" },
     ]
 
-    const renderNavLinks = () => {
-        return navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            
-            return (
-                <li key={link.href} className={isActive ? "hidden md:block" : ""}>
-                    <Link 
-                        href={link.href} 
-                        className={`${navLinksStyles.base} ${
-                            isActive 
-                                ? navLinksStyles.active 
-                                : navLinksStyles.inactive
-                        }`}
-                    >
-                        {link.label}
-                    </Link>
-                </li>
-            )
-        })
-    }
+    return (
+        <ul className="flex gap-6 md:gap-12">
+            {navLinks.map((link) => {
+                const isActive = pathname === link.href;
 
-  return (
-    <ul className="flex gap-6 md:gap-12">
-        {renderNavLinks()}
-    </ul>
-  )
+                return (
+                    <li key={link.href}>
+                        <Link
+                            href={link.href}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`${navLinksStyles.base} ${
+                                isActive
+                                    ? navLinksStyles.active
+                                    : navLinksStyles.inactive
+                            }`}
+                        >
+                            {link.label}
+                        </Link>
+                    </li>
+                )
+            })}
+        </ul>
+    )
 };
 
 export default NavLinks;

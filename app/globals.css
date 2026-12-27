@@ -1,17 +1,30 @@
 @import "tailwindcss";
 
+/* Tokens de diseño (identidad actual: negro, ámbar, Inter).
+   Los grises se ajustan para que el texto pequeño llegue a 4.5:1. */
 :root {
     --color-primary: #131313;
     --color-primary-light: #181818;
     --color-secondary: #E5E2E1;
-    --color-secondary-dark: #838181;
+    --color-secondary-dark: #9A9896;
     --color-accent: #F3BF26;
     --color-accent-light: #F3BF26;
     --color-accent-dark: #2c2101;
+    --color-accent-muted: #BFA132;
     --bg-primary: #131313;
     --bg-secondary: #1a1a1a;
 
     --font-primary: 'Inter', sans-serif;
+
+    /* Rejilla: un solo margen lateral para nav, contenido y footer. */
+    --gutter: 1rem;
+    --gutter-lg: 2rem;
+}
+
+@media (min-width: 768px) {
+    :root {
+        --gutter: var(--gutter-lg);
+    }
 }
 
 @theme {
@@ -22,6 +35,7 @@
     --color-accent: var(--color-accent);
     --color-accent-light: var(--color-accent-light);
     --color-accent-dark: var(--color-accent-dark);
+    --color-accent-muted: var(--color-accent-muted);
 
     --bg-primary: var(--bg-primary);
     --bg-secondary: var(--bg-secondary);
@@ -29,8 +43,150 @@
     --font-family: var(--font-primary);
 }
 
+html {
+    /* La web es solo oscura: evita que el navegador pinte controles en claro. */
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+}
+
 body {
     font-family: var(--font-primary);
     background-color: var(--bg-primary);
     color: var(--color-secondary);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* El contenedor de la app ocupa el alto disponible sin romper el flujo. */
+body > div,
+body > main {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* Foco visible y consistente en todo lo interactivo. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Zona táctil cómoda sin cambiar el tamaño visual del control. */
+.tap-target {
+    position: relative;
+}
+
+.tap-target::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 44px;
+    min-height: 44px;
+    width: 100%;
+    height: 100%;
+}
+
+/* Un solo margen lateral para todas las secciones. */
+.gutter {
+    padding-inline: var(--gutter);
+}
+
+/* Barra de progreso y volumen del reproductor: pista visible, zona táctil
+   de 44px de alto y el mismo aspecto en Safari, Firefox y Chrome. */
+.player-range {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    height: 44px;
+    --seek-progress: 0%;
+}
+
+.player-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background:
+        linear-gradient(
+            to right,
+            var(--color-accent) 0,
+            var(--color-accent) var(--seek-progress),
+            color-mix(in srgb, var(--color-secondary) 35%, transparent) var(--seek-progress),
+            color-mix(in srgb, var(--color-secondary) 35%, transparent) 100%
+        );
+}
+
+.player-range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-secondary) 35%, transparent);
+}
+
+.player-range::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-accent);
+}
+
+.player-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    border: none;
+}
+
+.player-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--color-accent);
+}
+
+@media (min-width: 768px) {
+    .player-range::-webkit-slider-runnable-track {
+        height: 4px;
+    }
+
+    .player-range::-moz-range-track,
+    .player-range::-moz-range-progress {
+        height: 4px;
+    }
+
+    .player-range::-webkit-slider-thumb {
+        margin-top: -5px;
+    }
+}
+
+/* Skeleton: barra de texto con la altura de su propia línea. */
+.skeleton {
+    display: block;
+    background-color: color-mix(in srgb, var(--color-secondary-dark) 22%, transparent);
+    border-radius: 4px;
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+/* Quien pide menos movimiento no recibe animaciones ni transiciones. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .skeleton {
+        animation: none;
+    }
 }

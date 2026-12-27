@@ -23,7 +23,7 @@ const ButtonStyles = {
 const SizeStyles = {
     sm: "px-4 py-2 text-sm",
     md: "px-12 py-4 text-sm",
-    lg: "px-16 py-5 text-md",
+    lg: "px-16 py-5 text-base",
 }
 
 const Button = ({ label, className, onClick, children, variant, size, href, target }: ButtonProps): React.JSX.Element => {

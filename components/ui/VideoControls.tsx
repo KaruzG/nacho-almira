@@ -65,8 +65,6 @@ export default function VideoControls({
     if (vol) vol.style.setProperty("--seek-progress", `${shownVolume}%`);
   }, [shownTime, duration, shownVolume]);
 
-  const step = duration > 600 ? 10 : duration > 120 ? 5 : 1;
-
   const commitScrub = useCallback(
     (value: number) => {
       onSeek(value);
@@ -115,11 +113,18 @@ export default function VideoControls({
           type="range"
           min={0}
           max={duration || 0}
-          step={step}
+          step={0.1}
+          onKeyDown={(e) => {
+            // Las flechas saltan 5 s; el paso fino queda para el puntero.
+            const delta = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+            if (!delta) return;
+            e.preventDefault();
+            commitScrub(Math.max(0, Math.min(duration, shownTime + delta)));
+          }}
           value={shownTime}
           onChange={(e) => setScrubbing(Number(e.target.value))}
           onPointerUp={(e) => commitScrub(Number((e.target as HTMLInputElement).value))}
-          onKeyUp={(e) => commitScrub(Number((e.target as HTMLInputElement).value))}
+          onKeyUp={() => scrubbing !== null && commitScrub(scrubbing)}
           onBlur={(e) => scrubbing !== null && commitScrub(Number(e.target.value))}
           aria-valuetext={`${formatTime(shownTime)} of ${formatTime(duration)}`}
           className="player-range order-1 md:order-2 flex-1 cursor-pointer"
